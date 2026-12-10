@@ -86,11 +86,17 @@ export function applyXpInput(emulator: XpEmulator, input: Input) {
     input.kind === "move" &&
     Number.isFinite(input.x) &&
     Number.isFinite(input.y)
-  )
-    emulator.bus.send("mouse-delta", [
-      Math.max(-127, Math.min(127, input.x)),
-      Math.max(-127, Math.min(127, -input.y)),
-    ]);
+  ) {
+    // PS/2 packets carry at most ±255; split large moves instead of clamping them away.
+    const x = Math.max(-2048, Math.min(2048, input.x)),
+      y = Math.max(-2048, Math.min(2048, -input.y)),
+      packets = Math.max(
+        1,
+        Math.ceil(Math.max(Math.abs(x), Math.abs(y)) / 127),
+      );
+    for (let i = 0; i < packets; i++)
+      emulator.bus.send("mouse-delta", [x / packets, y / packets]);
+  }
   if (input.kind === "click")
     emulator.bus.send("mouse-click", [
       Number(Boolean(input.buttons & 1)),

@@ -27,3 +27,4 @@ keep this file up to date
 - hello-world is intentionally public (verify_jwt = false) and responds with plain text Hello World.
 - Deploy hello-world using pnpm exec supabase functions deploy hello-world --remote=hdktnfmjkcbhuegyjywa --use-api. CLI authentication requires a Supabase account access token, not the publishable key. Supabase CLI v3 uses --remote instead of --project-ref.
 - Run pnpm typecheck, pnpm format:check, and pnpm test:e2e for browser behavior changes. The e2e test controls the one shared VM; run it when that VM is not in use.
+- XP's mouse is relative PS/2 only: v86 has no absolute-pointer device, and the guest applies "Enhance pointer precision" acceleration that depends on packet size and timing. The stripped guest has no Mouse control panel, and registry edits did not disable it. A visible browser cursor can never stay aligned with XP's, so mouse users get pointer lock (the capturing click is not forwarded; Esc releases). Touch stays relative.

@@ -20,7 +20,7 @@ const url = new URL(location.href);
 url.searchParams.delete("room");
 history.replaceState(null, "", url);
 document.querySelector("#app")!.innerHTML =
-  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Multiplayer Windows XP</h1></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><div class="topbar"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><div class="controls"><button class="primary" id="copy-link">Copy invite link</button><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp</div></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to type</span></div><div class="actions"><button id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><span data-testid="checkpoint-status" id="checkpoint-status" class="status"></span></div><div id="error" class="error" role="alert" hidden></div></div>`;
+  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Multiplayer Windows XP</h1></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><div class="topbar"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><div class="controls"><button class="primary" id="copy-link">Copy invite link</button><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp</div></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to control</span></div><div class="actions"><button id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><span data-testid="checkpoint-status" id="checkpoint-status" class="status"></span></div><div id="error" class="error" role="alert" hidden></div></div>`;
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id)! as T;
 }
@@ -263,12 +263,27 @@ for (const type of ["keydown", "keyup"] as const)
       sendInput(input);
     }
   });
+// XP accelerates relative PS/2 motion, so a visible local cursor drifts away
+// from XP's. Mice are captured with pointer lock; the capturing click only locks.
 monitor.addEventListener("pointerdown", (event) => {
   if (!room.hostId) return;
   event.preventDefault();
   monitor.focus();
+  if (
+    event.pointerType === "mouse" &&
+    document.pointerLockElement !== monitor
+  ) {
+    void monitor.requestPointerLock().catch(reportError);
+    return;
+  }
   monitor.setPointerCapture(event.pointerId);
   sendInput({ kind: "click", buttons: event.buttons });
+});
+document.addEventListener("pointerlockchange", () => {
+  element("last-input").textContent =
+    document.pointerLockElement === monitor
+      ? "Mouse captured · Esc to release"
+      : "Click the screen to control";
 });
 monitor.addEventListener("pointerup", (event) => {
   if (room.hostId) sendInput({ kind: "click", buttons: event.buttons });

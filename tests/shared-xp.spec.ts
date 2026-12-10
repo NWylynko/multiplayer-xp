@@ -138,6 +138,14 @@ test("simultaneous clients auto-host one XP machine and share video, input, and 
     await expect(host.getByTestId("last-input")).toHaveText(
       "Remote: Start menu",
     );
+    // XP accelerates relative PS/2 motion, so a visible local cursor can never
+    // stay aligned with XP's; the viewer captures the mouse instead.
+    await guest.getByLabel("Shared Windows XP display").click();
+    await expect
+      .poll(() => guest.evaluate(() => document.pointerLockElement?.id))
+      .toBe("monitor");
+    await guest.mouse.move(500, 400, { steps: 5 });
+    await expect(host.getByTestId("last-input")).toHaveText("Input: move");
     await guest.screenshot({
       path: test.info().outputPath("xp-guest.png"),
       fullPage: true,
