@@ -14,7 +14,8 @@ It is also available on the tailnet at:
 
 ## Use it
 
-1. Click **Host Windows XP** to load the XP runtime snapshot into your browser.
+1. Open the page. If no browser is hosting, the new client automatically starts
+   Windows XP. Otherwise it joins the running computer.
 2. Share the page URL. Other browsers automatically watch the same machine and
    can use its keyboard and mouse. Click the display to focus keyboard input.
 3. Click **Save checkpoint** before leaving to save the VM to Supabase Storage.
@@ -22,8 +23,9 @@ It is also available on the tailnet at:
    continue from the last saved state.
 
 Only the host executes the VM. Closing that tab stops the running computer;
-changes since the last manual checkpoint are lost. Restore is explicit, and
-there is no automatic host handoff.
+changes since the last manual checkpoint are lost. New arrivals automatically
+start a fresh session when no host remains. Existing viewers do not automatically
+take over; **Restore checkpoint** still explicitly resumes saved state.
 
 ## Local setup
 
@@ -62,6 +64,9 @@ tailscale serve --bg --https=5173 http://127.0.0.1:5173
 The server binds only to loopback so Tailscale can terminate HTTPS on the same
 port. Vite explicitly allows the machine's tailnet hostname. Share the HTTPS
 URL above with other tailnet members. Use HTTPS or localhost for browser APIs.
+Vite live reload always connects to `wss://multiplayer-xp.wylynko.dev:443` so a
+failed proxy connection cannot make remote browsers dial their own localhost.
+Supabase HTTP and Realtime connections continue to use the page's own origin.
 
 ## How sharing works
 

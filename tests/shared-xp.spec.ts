@@ -44,19 +44,73 @@ test("people count stays above the VM on desktop and mobile and updates as brows
   }
 });
 
-test("two browsers share a running XP machine, input, and a saved checkpoint", async ({
+test("simultaneous clients auto-host one XP machine and share video, input, and a saved checkpoint", async ({
   browser,
 }) => {
   const hostContext = await browser.newContext();
   const guestContext = await browser.newContext();
-  const host = await hostContext.newPage();
-  const guest = await guestContext.newPage();
+  let host = await hostContext.newPage();
+  let guest = await guestContext.newPage();
   try {
-    await host.goto("/", { waitUntil: "domcontentloaded" });
+    await Promise.all([
+      host.goto("/", { waitUntil: "domcontentloaded" }),
+      guest.goto("/?room=ignored", { waitUntil: "domcontentloaded" }),
+    ]);
     await expect(host.getByText("Connected", { exact: true })).toBeVisible();
-    await host
-      .getByRole("button", { name: "Host Windows XP", exact: true })
-      .click();
+    await expect(guest.getByText("Connected", { exact: true })).toBeVisible();
+    const peopleCount = Number(
+      (
+        await host.getByRole("status", { name: "People here" }).innerText()
+      ).match(/^\d+/)![0],
+    );
+    const existingHost =
+      peopleCount > 2 &&
+      (await host
+        .getByRole("button", {
+          name: "Another browser is hosting",
+          exact: true,
+        })
+        .isVisible()) &&
+      (await guest
+        .getByRole("button", {
+          name: "Another browser is hosting",
+          exact: true,
+        })
+        .isVisible());
+    test.skip(
+      existingHost,
+      "A participant already hosts the shared computer; do not interrupt their session.",
+    );
+    await expect
+      .poll(
+        async () => {
+          const states = await Promise.all([
+            host.getByTestId("vm-status").textContent(),
+            guest.getByTestId("vm-status").textContent(),
+          ]);
+          return states.some((state) => state !== "No one is hosting yet");
+        },
+        { timeout: 5000 },
+      )
+      .toBe(true);
+    await expect
+      .poll(
+        async () => {
+          const states = await Promise.all([
+            host.getByTestId("vm-status").textContent(),
+            guest.getByTestId("vm-status").textContent(),
+          ]);
+          return states.filter((state) => state === "Windows XP running")
+            .length;
+        },
+        { timeout: 90_000 },
+      )
+      .toBe(1);
+    if (
+      (await guest.getByTestId("vm-status").textContent()) ===
+      "Windows XP running"
+    )
+      [host, guest] = [guest, host];
     await expect(host.getByTestId("vm-status")).toHaveText(
       "Windows XP running",
       { timeout: 90_000 },
@@ -65,7 +119,6 @@ test("two browsers share a running XP machine, input, and a saved checkpoint", a
       path: test.info().outputPath("xp-host.png"),
       fullPage: true,
     });
-    await guest.goto("/?room=ignored", { waitUntil: "domcontentloaded" });
     await expect(guest).toHaveURL("http://127.0.0.1:5173/");
     await expect(guest.getByTestId("vm-status")).toHaveText(
       "Watching shared Windows XP",

@@ -9,6 +9,8 @@ keep this file up to date
 - Supabase client code belongs in src/supabase.ts.
 - Use the publishable or legacy anon key. Never substitute a service-role key.
 - XP Together is a single shared computer: no room selection, creation, or URL room IDs. All participants use the shared-xp Realtime channel and checkpoint path.
+- New clients automatically host when no session exists. Presence elects one candidate by join timestamp and client ID; it reserves hosting before downloading XP. Clients that join a host or leave hosting withdraw their candidacy, so existing viewers do not automatically restart the VM when a host leaves. Checkpoint restore remains explicit.
+- Vite live reload is pinned to wss://multiplayer-xp.wylynko.dev:443; Supabase uses the page origin through /supabase. The public-websocket e2e regression checks that HMR failure never dials browser localhost.
 - Browser feature code lives in web/xp/. XpRoom coordinates one browser as VM host, Realtime input/signaling, and WebRTC screen streaming.
 - pnpm dev runs Vite on 127.0.0.1:5173. Nick explicitly authorized starting this server. Tailscale Serve exposes https://remote-box.daggertooth-bull.ts.net:5173/; preserve other Serve routes.
 - Nick also exposes the dev server at https://multiplayer-xp.wylynko.dev/. That hostname is allowed in Vite; HTTP and WebSocket Supabase traffic goes through the same origin.

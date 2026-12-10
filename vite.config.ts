@@ -6,6 +6,11 @@ export default defineConfig(({ mode }) => {
     root: "web",
     publicDir: "../public",
     server: {
+      ws: {
+        protocol: "wss",
+        host: "multiplayer-xp.wylynko.dev",
+        clientPort: 443,
+      },
       allowedHosts: [
         "remote-box",
         "remote-box.wylynko.me",

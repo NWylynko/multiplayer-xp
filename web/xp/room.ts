@@ -1,6 +1,11 @@
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import type { Input } from "./emulator.ts";
-type Participant = { id: string; hosting: boolean; since: number };
+type Participant = {
+  id: string;
+  hosting: boolean;
+  autoHostCandidate: boolean;
+  since: number;
+};
 type Signal = {
   from: string;
   to: string;
@@ -23,7 +28,8 @@ export class XpRoom {
   private participants: Participant[] = [];
   private stream: MediaStream | undefined;
   private hosting = false;
-  private since = 0;
+  private autoHostCandidate = true;
+  private since = Date.now();
   private closing = false;
   private supabase: SupabaseClient;
   private events: RoomEvents;
@@ -68,11 +74,13 @@ export class XpRoom {
     if (this.hostId && this.hostId !== this.id)
       throw new Error("Another browser is already hosting this room");
     this.hosting = true;
-    this.since = Date.now();
+    this.autoHostCandidate = false;
+    this.hostId = this.id;
     await this.publishPresence();
   }
   async releaseHosting() {
     this.hosting = false;
+    this.autoHostCandidate = false;
     this.stream = undefined;
     this.closePeers();
     await this.publishPresence();
@@ -104,6 +112,7 @@ export class XpRoom {
     const status = await this.channel.track({
       id: this.id,
       hosting: this.hosting,
+      autoHostCandidate: this.autoHostCandidate,
       since: this.since,
     });
     if (status !== "ok") throw new Error(`Presence update failed: ${status}`);
@@ -112,9 +121,22 @@ export class XpRoom {
     this.participants = Object.values(this.channel.presenceState())
       .flat()
       .map((p) => p as unknown as Participant);
-    const nextHost = this.participants
-      .filter((p) => p.hosting)
-      .sort((a, b) => a.since - b.since || a.id.localeCompare(b.id))[0]?.id;
+    const hosts = this.participants.filter((p) => p.hosting);
+    const nextHost = (
+      hosts.length
+        ? hosts
+        : this.participants.filter((p) => p.autoHostCandidate)
+    ).sort((a, b) => a.since - b.since || a.id.localeCompare(b.id))[0]?.id;
+    if (
+      nextHost &&
+      nextHost !== this.id &&
+      (this.autoHostCandidate || this.hosting)
+    ) {
+      this.autoHostCandidate = false;
+      this.hosting = false;
+      if (this.participants.some((p) => p.id === this.id))
+        void this.publishPresence().catch((error) => this.events.error(error));
+    }
     if (this.hostId !== nextHost) {
       this.closePeers();
       this.hostId = nextHost;

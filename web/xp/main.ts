@@ -20,7 +20,7 @@ const url = new URL(location.href);
 url.searchParams.delete("room");
 history.replaceState(null, "", url);
 document.querySelector("#app")!.innerHTML =
-  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>XP Together<span style="color:#c7f274">.</span></h1><small>One computer. Everyone invited.</small></div></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><section><div class="presence-banner"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><span class="presence-caption">One computer. Shared control.</span></div><div class="toolbar"><div><div class="eyebrow">The shared machine</div><h2>Windows XP Professional <span class="badge">x86 / WASM</span></h2></div><div class="controls"><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp<span style="color:#c7f274">↗</span></div><h3>A familiar place. Shared.</h3><p>Host a real Windows XP machine in your browser.<br>Invite someone in. Open Paint. Make a mess together.</p><p>Only the host runs the VM. Everyone sees and controls the same computer.</p></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to use the keyboard</span></div><p class="footnote">The VM runs on one participant’s device. Closing the host tab pauses the shared computer. Save a checkpoint before leaving so another browser can pick up where you left off.</p></section><aside class="sidebar"><section class="panel"><div class="eyebrow">Shared computer</div><h3>Better with company.</h3><div class="room-line"><span class="badge">LIVE</span><code id="room-name"></code></div><button id="copy-link">Copy link</button><p class="help">Everyone who opens this page joins and controls the same computer.</p></section><section class="panel"><div class="eyebrow">Power & persistence</div><h3>Take a seat at the desktop.</h3><button class="primary" id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><p data-testid="checkpoint-status" id="checkpoint-status" class="status">Checkpoints save the VM to Supabase Storage.</p><p class="help" id="backend"></p></section></aside></div><div id="error" class="error" role="alert" hidden></div><footer><span>REAL WINDOWS XP · V86 EMULATION · SUPABASE REALTIME</span><span>Close your work. Save your state.</span></footer>`;
+  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Multiplayer Windows XP</h1></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><div class="topbar"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><div class="controls"><button class="primary" id="copy-link">Copy invite link</button><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp</div></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to type</span></div><div class="actions"><button id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><span data-testid="checkpoint-status" id="checkpoint-status" class="status"></span></div><div id="error" class="error" role="alert" hidden></div></div>`;
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id)! as T;
 }
@@ -32,9 +32,6 @@ const screen = element("screen"),
   saveButton = element<HTMLButtonElement>("save"),
   leaveButton = element<HTMLButtonElement>("leave"),
   startMenuButton = element<HTMLButtonElement>("start-menu");
-element("room-name").textContent = "One computer for everyone";
-element("backend").textContent =
-  `Connected to ${new URL(supabaseUrl).hostname}. Guest OS internet and audio are disabled.`;
 let emulator: XpEmulator | undefined,
   stream: MediaStream | undefined,
   pendingState: ArrayBuffer | undefined,
@@ -42,9 +39,10 @@ let emulator: XpEmulator | undefined,
   busy = false,
   booting = false,
   connected = false,
+  autoHostAttempted = false,
   lastHost: string | undefined;
 function reportError(error: unknown) {
-  console.error("XP Together:", error);
+  console.error("Multiplayer Windows XP:", error);
   const target = element("error");
   target.hidden = false;
   target.textContent = error instanceof Error ? error.message : String(error);
@@ -61,7 +59,9 @@ function updateButtons() {
   startMenuButton.disabled = !room.hostId || busy;
   hostButton.textContent = otherHost
     ? "Another browser is hosting"
-    : "Host Windows XP";
+    : room.hostId === room.id
+      ? "Hosting on this device"
+      : "Host Windows XP";
 }
 async function stopLocalVm() {
   stream?.getTracks().forEach((track) => track.stop());
@@ -124,8 +124,13 @@ const room = new XpRoom(supabase, roomName, {
     const hadHost = Boolean(lastHost);
     lastHost = hostId;
     if (hostId === room.id) {
-      void startSelectedHost();
+      if (pendingState) void startSelectedHost();
+      else if (!busy && !emulator && !autoHostAttempted) {
+        autoHostAttempted = true;
+        void hostXp(false);
+      }
     } else if (hostId) {
+      pendingState = undefined;
       element("role").textContent = "Shared control";
       if (!video.srcObject) status("Connecting to the shared screen…");
       if (emulator) void stopLocalVm();
@@ -170,17 +175,31 @@ async function hostXp(restore: boolean) {
   );
   updateButtons();
   try {
+    // Reserve the session before downloading so later arrivals join this host.
+    await room.requestHosting();
+    if (room.hostId !== room.id) {
+      busy = false;
+      updateButtons();
+      return;
+    }
     pendingState = restore
       ? await restoreXpCheckpoint(supabase, roomName)
       : await loadXpSnapshot();
+    if (room.hostId !== room.id) {
+      pendingState = undefined;
+      busy = false;
+      updateButtons();
+      return;
+    }
     status("Starting Windows XP…");
-    await room.requestHosting();
+    void startSelectedHost();
   } catch (error) {
     pendingState = undefined;
     busy = false;
     restoring = false;
     status("Windows XP could not start");
     reportError(error);
+    await room.releaseHosting();
     updateButtons();
   }
 }
