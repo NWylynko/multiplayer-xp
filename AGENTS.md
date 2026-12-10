@@ -11,12 +11,14 @@ keep this file up to date
 - XP Together is a single shared computer: no room selection, creation, or URL room IDs. All participants use the shared-xp Realtime channel and checkpoint path.
 - Browser feature code lives in web/xp/. XpRoom coordinates one browser as VM host, Realtime input/signaling, and WebRTC screen streaming.
 - pnpm dev runs Vite on 127.0.0.1:5173. Nick explicitly authorized starting this server. Tailscale Serve exposes https://remote-box.daggertooth-bull.ts.net:5173/; preserve other Serve routes.
+- The local cf dev dependency provides temporary public tunnels: pnpm exec cf tunnels quick-start http://127.0.0.1:5173. Vite allows .trycloudflare.com hosts.
 - Development proxies /supabase (HTTP and WebSocket) to the local stack so remote browsers need only port 5173. .env.development points to local Supabase; .env retains the hosted project's configuration.
 - XP uses the matched engine and RAM-based runtime snapshot from va3jfl/v86-XP. Run pnpm download:xp to fetch hash-verified assets; public/xp/ and public/v86/ are ignored. See THIRD_PARTY.md.
 - Emulator memory settings are 512 MiB RAM and 32 MiB VGA; checkpoint compatibility depends on these settings and the pinned engine.
 - Checkpoints are gzip compressed, stored in 8 MiB parts in xp-checkpoints, then published through a manifest. Failed uploads never replace the last complete checkpoint. Old generations currently remain in storage.
 - The demo has public shared control and checkpoint access. The storage migration is applied to the local stack only; hosted Supabase requires separately applying it.
 - Browser e2e test boundaries were approved by Nick: two real Chrome sessions, boot, screen sharing/input, and checkpoint restore. pnpm test:e2e uses the existing dev server and real local Supabase, without mocks.
+- The live people count is highlighted above the VM on desktop and mobile. The `people count` e2e test checks join/leave updates without controlling the VM and accounts for existing participants.
 - WebRTC has a STUN server but no TURN relay. Some networks cannot establish a peer connection; errors are shown explicitly.
 - Edge Functions run in Deno and live in supabase/functions/. They are separate from the Node TypeScript configuration.
 - hello-world is intentionally public (verify_jwt = false) and responds with plain text Hello World.

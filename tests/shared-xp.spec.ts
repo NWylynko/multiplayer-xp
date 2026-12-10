@@ -1,5 +1,49 @@
 import { test, expect } from "@playwright/test";
 
+test("people count stays above the VM on desktop and mobile and updates as browsers join and leave", async ({
+  browser,
+}) => {
+  const firstContext = await browser.newContext();
+  const secondContext = await browser.newContext();
+  const first = await firstContext.newPage();
+  const second = await secondContext.newPage();
+  try {
+    await first.goto("/");
+    const people = first.getByRole("status", { name: "People here" });
+    await expect(people).toHaveText(/^[1-9]\d* (?:person|people) here$/);
+    const initialCount = Number((await people.innerText()).match(/^\d+/)![0]);
+    const initialText = await people.innerText();
+    await second.goto("/");
+    await expect(people).toHaveText(`${initialCount + 1} people here`);
+    await expect(
+      second.getByRole("status", { name: "People here" }),
+    ).toHaveText(`${initialCount + 1} people here`);
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await first.setViewportSize(viewport);
+      await expect(people).toBeInViewport();
+      const countBounds = await people.boundingBox();
+      const vmBounds = await first
+        .getByLabel("Shared Windows XP display")
+        .boundingBox();
+      expect(countBounds!.y + countBounds!.height).toBeLessThanOrEqual(
+        vmBounds!.y,
+      );
+      await first.screenshot({
+        path: test.info().outputPath(`people-${viewport.width}.png`),
+        fullPage: true,
+      });
+    }
+    await secondContext.close();
+    await expect(people).toHaveText(initialText);
+  } finally {
+    await secondContext.close();
+    await firstContext.close();
+  }
+});
+
 test("two browsers share a running XP machine, input, and a saved checkpoint", async ({
   browser,
 }) => {
