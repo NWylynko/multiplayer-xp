@@ -1,0 +1,387 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #e6edf8;
+  background: #0b101b;
+  font-synthesis: none;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #34415b;
+  border-radius: 8px;
+  background: #1e2a40;
+  color: #edf3ff;
+  padding: 11px 15px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+button:hover {
+  background: #2a3956;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.primary {
+  background: #c7f274;
+  color: #192312;
+  border-color: #c7f274;
+}
+.primary:hover {
+  background: #d8ff95;
+}
+a {
+  color: #c7f274;
+}
+header {
+  max-width: 1600px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 36px;
+  border-bottom: 1px solid #202b3e;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mark {
+  display: grid;
+  grid-template-columns: repeat(2, 12px);
+  gap: 3px;
+  transform: skewY(-10deg);
+}
+.mark i {
+  width: 12px;
+  height: 12px;
+  background: #c7f274;
+}
+.mark i:nth-child(2) {
+  background: #7195ef;
+}
+.mark i:nth-child(3) {
+  background: #f1b15d;
+}
+.mark i:nth-child(4) {
+  background: #b69bf6;
+}
+h1 {
+  font:
+    600 23px system-ui,
+    sans-serif;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.brand small {
+  display: block;
+  font-size: 11px;
+  color: #8b98af;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.connection {
+  font-size: 12px;
+  color: #9daec9;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c7f274;
+  box-shadow: 0 0 12px #c7f27444;
+}
+.workspace {
+  max-width: 1600px;
+  margin: auto;
+  padding: 30px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8391ab;
+}
+.toolbar h2 {
+  font:
+    500 17px system-ui,
+    sans-serif;
+  margin: 6px 0 0;
+}
+.badge {
+  border: 1px solid #33415b;
+  border-radius: 5px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 5px 8px;
+  color: #a3b7dc;
+  text-transform: uppercase;
+}
+.monitor {
+  min-height: 560px;
+  background: #05070c;
+  border: 1px solid #2a3549;
+  border-radius: 12px;
+  box-shadow: 0 20px 70px #0005;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 16px;
+}
+.monitor:focus {
+  outline: 2px solid #c7f274;
+  outline-offset: 3px;
+}
+.empty {
+  text-align: center;
+  max-width: 400px;
+  padding: 40px 20px;
+}
+.empty-icon {
+  font: 600 62px system-ui;
+  color: #576b92;
+  letter-spacing: -5px;
+}
+.empty h3 {
+  font: 500 24px system-ui;
+  margin: 20px 0 10px;
+}
+.empty p {
+  font-size: 13px;
+  color: #8291ac;
+  line-height: 1.8;
+}
+.empty code {
+  color: #b6c9e8;
+}
+.screen {
+  max-width: 100%;
+  overflow: hidden;
+}
+.screen canvas {
+  max-width: 100%;
+  height: auto !important;
+  image-rendering: auto;
+}
+.screen > div {
+  white-space: pre;
+  font: 14px monospace;
+  line-height: 14px;
+}
+video {
+  width: 100%;
+  max-width: 100%;
+  max-height: 75vh;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+.monitor-footer {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  font-size: 11px;
+  color: #8492aa;
+  padding: 14px 2px;
+  flex-wrap: wrap;
+}
+.monitor-footer span:first-child {
+  color: #b0c0d9;
+}
+.monitor-footer span:last-child {
+  margin-left: auto;
+}
+.panel {
+  border: 1px solid #273248;
+  background: #101827;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  padding: 20px;
+}
+.panel h3 {
+  font: 500 15px system-ui;
+  margin: 8px 0 18px;
+}
+.panel p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #8fa0bc;
+}
+.panel label {
+  display: block;
+  font-size: 11px;
+  color: #93a3bd;
+  margin-bottom: 8px;
+}
+.panel input {
+  display: block;
+  width: 100%;
+  background: #0a111e;
+  border: 1px solid #33415a;
+  color: #d2dff4;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.panel button {
+  width: 100%;
+  margin-bottom: 9px;
+  text-align: center;
+  font-size: 12px;
+}
+.panel button:last-child {
+  margin-bottom: 0;
+}
+.room-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.room-line code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #becde5;
+  font-size: 13px;
+}
+.room-line .badge {
+  flex: none;
+}
+.status {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #97abce;
+  min-height: 18px;
+}
+.error {
+  color: #ffb7aa;
+  border: 1px solid #814c48;
+  background: #351e24;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin: 0 36px 20px;
+  white-space: pre-wrap;
+}
+.footnote {
+  font-size: 11px;
+  color: #60718e;
+  line-height: 1.8;
+  margin: 24px 2px;
+}
+.people {
+  font-family: system-ui;
+  font-size: 28px;
+  color: #c7f274;
+}
+.panel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-row p {
+  margin: 0;
+}
+.controls {
+  display: flex;
+  gap: 8px;
+}
+.controls button {
+  font-size: 11px;
+  padding: 7px 10px;
+}
+.help {
+  border-top: 1px solid #273248;
+  padding-top: 13px !important;
+  margin-top: 12px !important;
+}
+footer {
+  max-width: 1600px;
+  margin: auto;
+  padding: 0 36px 26px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 10px;
+  color: #536680;
+  letter-spacing: 0.4px;
+}
+@media (max-width: 1000px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .panel {
+    margin-bottom: 0;
+  }
+  .monitor {
+    min-height: 450px;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    padding: 20px;
+  }
+  .workspace {
+    padding: 20px;
+  }
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+  .monitor {
+    min-height: 340px;
+    padding: 4px;
+  }
+  .toolbar {
+    align-items: flex-start;
+  }
+  .toolbar h2 {
+    font-size: 14px;
+  }
+  .controls {
+    flex-direction: column;
+  }
+  .connection {
+    font-size: 10px;
+  }
+  footer {
+    padding: 0 20px 20px;
+  }
+  .error {
+    margin: 0 20px 20px;
+  }
+}

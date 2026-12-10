@@ -1,0 +1,4 @@
+project_id = "supabase-hackathon"
+
+[functions.hello-world]
+verify_jwt = false

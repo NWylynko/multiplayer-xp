@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+.dev.vars
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+public/xp/
+public/v86/
+test-results/
+playwright-report/
+web/dist/

@@ -1,0 +1,31 @@
+{
+  "name": "supabase-hackathon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.15.1",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "download:xp": "node scripts/download-xp.ts",
+    "supabase:config": "node scripts/configure-local.ts",
+    "test:e2e": "playwright test",
+    "start": "node --env-file=.env src/index.ts",
+    "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "prettier": "^3.10.2",
+    "supabase": "^3.5.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
