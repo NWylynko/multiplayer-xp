@@ -276,7 +276,8 @@ monitor.addEventListener("pointerdown", (event) => {
     void monitor.requestPointerLock().catch(reportError);
     return;
   }
-  monitor.setPointerCapture(event.pointerId);
+  // setPointerCapture throws while pointer lock is active; locked events already target the monitor.
+  if (event.pointerType !== "mouse") monitor.setPointerCapture(event.pointerId);
   sendInput({ kind: "click", buttons: event.buttons });
 });
 document.addEventListener("pointerlockchange", () => {

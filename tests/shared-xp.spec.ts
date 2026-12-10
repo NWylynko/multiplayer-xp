@@ -146,6 +146,9 @@ test("simultaneous clients auto-host one XP machine and share video, input, and 
       .toBe("monitor");
     await guest.mouse.move(500, 400, { steps: 5 });
     await expect(host.getByTestId("last-input")).toHaveText("Input: move");
+    await guest.mouse.down();
+    await expect(host.getByTestId("last-input")).toHaveText("Input: click");
+    await guest.mouse.up();
     await guest.screenshot({
       path: test.info().outputPath("xp-guest.png"),
       fullPage: true,
