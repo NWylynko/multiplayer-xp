@@ -17,7 +17,7 @@ export type Input =
   | { kind: "wheel"; delta: number }
   | { kind: "start" };
 export interface XpEmulator {
-  add_listener(name: string, callback: () => void): void;
+  add_listener(name: string, callback: (data?: unknown) => void): void;
   stop(): Promise<void>;
   run(): Promise<void>;
   destroy(): Promise<void>;
@@ -59,12 +59,18 @@ export async function bootXp(
     network_relay_url: null,
     disable_speaker: true,
   });
+  const displayReady = new Promise<void>((resolve) => {
+    emulator.add_listener("screen-set-size", (size) => {
+      if (Array.isArray(size) && size[2] > 0) resolve();
+    });
+  });
   await new Promise<void>((resolve) =>
-    emulator.add_listener("emulator-loaded", resolve),
+    emulator.add_listener("emulator-loaded", () => resolve()),
   );
   emulator.keyboard_set_enabled(false);
   emulator.mouse_set_enabled(false);
   await emulator.run();
+  await displayReady;
   return emulator;
 }
 export function applyXpInput(emulator: XpEmulator, input: Input) {

@@ -90,6 +90,11 @@ async function startSelectedHost() {
     emulator = started;
     const canvas = screen.querySelector("canvas")!;
     stream = canvas.captureStream(20);
+    stream.getVideoTracks()[0]!.contentHint = "detail";
+    console.info("XP display capture", {
+      width: canvas.width,
+      height: canvas.height,
+    });
     room.setStream(stream);
     status("Windows XP running");
     element("role").textContent = "You are hosting";
@@ -107,6 +112,11 @@ async function startSelectedHost() {
   }
 }
 const room = new XpRoom(supabase, roomName, {
+  requestFrame: () => {
+    // A static desktop may not repaint when a new viewer connects.
+    const canvas = screen.querySelector("canvas")!;
+    canvas.getContext("2d")!.drawImage(canvas, 0, 0);
+  },
   presence: (hostId, count) => {
     element("people").textContent = String(count);
     element("people-label").textContent =

@@ -12,6 +12,7 @@ type RoomEvents = {
   presence: (hostId: string | undefined, count: number) => void;
   video: (stream: MediaStream) => void;
   input: (input: Input) => void;
+  requestFrame: () => void;
   error: (error: Error) => void;
 };
 export class XpRoom {
@@ -159,6 +160,14 @@ export class XpRoom {
       if (id === this.hostId) this.events.video(event.streams[0]!);
     };
     connection.onconnectionstatechange = () => {
+      if (
+        connection.connectionState === "connected" &&
+        this.hostId === this.id
+      ) {
+        for (const track of this.stream!.getVideoTracks())
+          (track as CanvasCaptureMediaStreamTrack).requestFrame();
+        this.events.requestFrame();
+      }
       if (connection.connectionState === "failed")
         this.events.error(
           new Error(
@@ -171,8 +180,13 @@ export class XpRoom {
   private async offerTo(id: string) {
     if (this.peers.has(id) || !this.stream || this.hostId !== this.id) return;
     const peer = this.peerFor(id);
-    for (const track of this.stream.getTracks())
-      peer.connection.addTrack(track, this.stream);
+    for (const track of this.stream.getTracks()) {
+      const sender = peer.connection.addTrack(track, this.stream);
+      const parameters = sender.getParameters();
+      // Keep desktop text readable when the encoder needs to reduce quality.
+      parameters.degradationPreference = "maintain-resolution";
+      await sender.setParameters(parameters);
+    }
     await peer.connection.setLocalDescription(
       await peer.connection.createOffer(),
     );
