@@ -4,7 +4,11 @@ One real Windows XP machine, running in a participant's browser through v86
 WebAssembly emulation. Everyone opens the same page to share its screen and
 keyboard/mouse controls. There is one shared session, with no room creation or IDs.
 
-The local demo is available on the tailnet at:
+The local dev server is available at:
+
+**https://multiplayer-xp.wylynko.dev/**
+
+It is also available on the tailnet at:
 
 **https://remote-box.daggertooth-bull.ts.net:5173/**
 

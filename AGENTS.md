@@ -11,6 +11,7 @@ keep this file up to date
 - XP Together is a single shared computer: no room selection, creation, or URL room IDs. All participants use the shared-xp Realtime channel and checkpoint path.
 - Browser feature code lives in web/xp/. XpRoom coordinates one browser as VM host, Realtime input/signaling, and WebRTC screen streaming.
 - pnpm dev runs Vite on 127.0.0.1:5173. Nick explicitly authorized starting this server. Tailscale Serve exposes https://remote-box.daggertooth-bull.ts.net:5173/; preserve other Serve routes.
+- Nick also exposes the dev server at https://multiplayer-xp.wylynko.dev/. That hostname is allowed in Vite; HTTP and WebSocket Supabase traffic goes through the same origin.
 - The local cf dev dependency provides temporary public tunnels: pnpm exec cf tunnels quick-start http://127.0.0.1:5173. Vite allows .trycloudflare.com hosts.
 - Development proxies /supabase (HTTP and WebSocket) to the local stack so remote browsers need only port 5173. .env.development points to local Supabase; .env retains the hosted project's configuration.
 - XP uses the matched engine and RAM-based runtime snapshot from va3jfl/v86-XP. Run pnpm download:xp to fetch hash-verified assets; public/xp/ and public/v86/ are ignored. See THIRD_PARTY.md.

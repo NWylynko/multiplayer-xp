@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => {
         "remote-box.wylynko.me",
         "remote-box.daggertooth-bull.ts.net",
       ],
+        "multiplayer-xp.wylynko.dev",
       proxy: {
         "/supabase": {
           target: env.SUPABASE_URL,
