@@ -8,6 +8,7 @@ import {
 import type { Input, XpEmulator } from "./emulator.ts";
 import { restoreXpCheckpoint, saveXpCheckpoint } from "./checkpoints.ts";
 import { XpRoom } from "./room.ts";
+import { startXpPreviewUploads, xpPreviewUrl } from "./preview.ts";
 import "./desktop.css";
 declare const __SUPABASE_URL__: string;
 declare const __SUPABASE_PUBLISHABLE_KEY__: string;
@@ -20,12 +21,13 @@ const url = new URL(location.href);
 url.searchParams.delete("room");
 history.replaceState(null, "", url);
 document.querySelector("#app")!.innerHTML =
-  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Multiplayer Windows XP</h1></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><div class="topbar"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><div class="controls"><button class="primary" id="copy-link">Copy invite link</button><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp</div></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to control</span></div><div class="actions"><button id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><span data-testid="checkpoint-status" id="checkpoint-status" class="status"></span></div><div id="error" class="error" role="alert" hidden></div></div>`;
+  `<header><div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h1>Multiplayer Windows XP</h1></div><div class="connection"><span class="dot"></span><span id="connection">Connecting…</span></div></header><div class="workspace"><div class="topbar"><div class="presence-count" role="status" aria-label="People here" aria-live="polite" aria-atomic="true"><strong id="people">—</strong><span id="people-label">Joining…</span></div><div class="controls"><button class="primary" id="copy-link">Copy invite link</button><button id="start-menu" disabled>Open Start menu</button><button id="fullscreen">Full screen</button></div></div><div class="monitor" id="monitor" tabindex="0" aria-label="Shared Windows XP display"><div class="empty" id="empty"><div class="empty-icon">xp</div></div><div id="screen" class="screen" hidden><div></div><canvas style="display:none"></canvas></div><img id="preview" alt="Latest shared Windows XP screenshot" hidden><video id="remote-screen" autoplay muted playsinline hidden></video></div><div class="monitor-footer"><span data-testid="vm-status" id="vm-status">No one is hosting yet</span><span id="role">Waiting for host</span><span data-testid="last-input" id="last-input">Click the screen to control</span></div><div class="actions"><button id="host" disabled>Host Windows XP</button><button id="restore" disabled>Restore checkpoint</button><button id="save" disabled>Save checkpoint</button><button id="leave" disabled>Leave session</button><span data-testid="checkpoint-status" id="checkpoint-status" class="status"></span></div><div id="error" class="error" role="alert" hidden></div></div>`;
 function element<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id)! as T;
 }
 const screen = element("screen"),
   video = element<HTMLVideoElement>("remote-screen"),
+  preview = element<HTMLImageElement>("preview"),
   monitor = element("monitor"),
   hostButton = element<HTMLButtonElement>("host"),
   restoreButton = element<HTMLButtonElement>("restore"),
@@ -34,13 +36,15 @@ const screen = element("screen"),
   startMenuButton = element<HTMLButtonElement>("start-menu");
 let emulator: XpEmulator | undefined,
   stream: MediaStream | undefined,
+  stopPreviewUploads: (() => void) | undefined,
   pendingState: ArrayBuffer | undefined,
   restoring = false,
   busy = false,
   booting = false,
   connected = false,
   autoHostAttempted = false,
-  lastHost: string | undefined;
+  lastHost: string | undefined,
+  presenceSynced = false;
 function reportError(error: unknown) {
   console.error("Multiplayer Windows XP:", error);
   const target = element("error");
@@ -64,6 +68,8 @@ function updateButtons() {
       : "Host Windows XP";
 }
 async function stopLocalVm() {
+  stopPreviewUploads?.();
+  stopPreviewUploads = undefined;
   stream?.getTracks().forEach((track) => track.stop());
   stream = undefined;
   if (emulator) {
@@ -80,6 +86,7 @@ async function startSelectedHost() {
   pendingState = undefined;
   screen.hidden = false;
   video.hidden = true;
+  preview.hidden = true;
   element("empty").hidden = true;
   try {
     const started = await bootXp(screen, state);
@@ -96,6 +103,12 @@ async function startSelectedHost() {
       height: canvas.height,
     });
     room.setStream(stream);
+    stopPreviewUploads = startXpPreviewUploads(
+      supabase,
+      roomName,
+      canvas,
+      reportError,
+    );
     status("Windows XP running");
     element("role").textContent = "You are hosting";
     if (restoring)
@@ -123,6 +136,7 @@ const room = new XpRoom(supabase, roomName, {
       count === 1 ? " person here" : " people here";
     const hadHost = Boolean(lastHost);
     lastHost = hostId;
+    presenceSynced = true;
     if (hostId === room.id) {
       if (pendingState) void startSelectedHost();
       else if (!busy && !emulator && !autoHostAttempted) {
@@ -133,10 +147,12 @@ const room = new XpRoom(supabase, roomName, {
       pendingState = undefined;
       element("role").textContent = "Shared control";
       if (!video.srcObject) status("Connecting to the shared screen…");
+      showXpPreviewWhileWaiting();
       if (emulator) void stopLocalVm();
     } else {
       video.srcObject = null;
       video.hidden = true;
+      preview.hidden = true;
       element("empty").hidden = false;
       element("role").textContent = "Waiting for host";
       if (!busy)
@@ -151,6 +167,7 @@ const room = new XpRoom(supabase, roomName, {
   video: (remoteStream) => {
     video.srcObject = remoteStream;
     video.hidden = false;
+    preview.hidden = true;
     screen.hidden = true;
     element("empty").hidden = true;
     void video
@@ -317,6 +334,17 @@ monitor.addEventListener(
   },
   { passive: false },
 );
+// Shown from page load until live video (or this device's own VM) takes over.
+function showXpPreviewWhileWaiting() {
+  const noOtherHost = presenceSynced && (!lastHost || lastHost === room.id);
+  if (!preview.naturalWidth || !video.hidden || !screen.hidden || noOtherHost)
+    return;
+  preview.hidden = false;
+  element("empty").hidden = true;
+}
+preview.onload = showXpPreviewWhileWaiting;
+preview.onerror = () => console.info("No shared XP screenshot yet");
+preview.src = xpPreviewUrl(supabase, roomName);
 window.addEventListener("pagehide", () => {
   void room.disconnect();
   stream?.getTracks().forEach((track) => track.stop());

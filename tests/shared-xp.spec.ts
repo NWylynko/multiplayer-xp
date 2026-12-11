@@ -153,6 +153,28 @@ test("simultaneous clients auto-host one XP machine and share video, input, and 
       path: test.info().outputPath("xp-guest.png"),
       fullPage: true,
     });
+    // A late joiner sees the host's latest screenshot before its video connects.
+    const lateContext = await browser.newContext();
+    try {
+      await lateContext.addInitScript(() => {
+        RTCPeerConnection.prototype.setRemoteDescription = () =>
+          new Promise(() => {});
+      });
+      const late = await lateContext.newPage();
+      await late.goto("/");
+      const preview = late.getByRole("img", {
+        name: "Latest shared Windows XP screenshot",
+      });
+      await expect(preview).toBeVisible();
+      await expect
+        .poll(() =>
+          preview.evaluate((img: HTMLImageElement) => img.naturalWidth),
+        )
+        .toBeGreaterThanOrEqual(800);
+      await expect(late.locator("video")).toBeHidden();
+    } finally {
+      await lateContext.close();
+    }
     await host
       .getByRole("button", { name: "Save checkpoint", exact: true })
       .click();

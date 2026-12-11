@@ -224,7 +224,8 @@ h1 {
   font: 14px monospace;
   line-height: 14px;
 }
-video {
+video,
+#preview {
   width: 100%;
   max-width: 100%;
   max-height: 75vh;
