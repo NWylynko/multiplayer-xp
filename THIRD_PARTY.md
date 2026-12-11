@@ -1,20 +1,29 @@
 # XP emulator and image
 
-The browser uses the matching v86 engine, BIOS files, and XP runtime snapshot
-from [va3jfl/v86-XP](https://github.com/va3jfl/v86-XP), engine revision
+The browser uses v86 and BIOS files from
+[va3jfl/v86-XP](https://github.com/va3jfl/v86-XP), revision
 `d15d9fa2f2d0782e953d4cdbcdddf0d123fe8b08`.
-The XP snapshot is hosted by that project's author at
-`http://typeright.social/VirtualXP/XPBase.bin.gz`.
-`scripts/download-xp.ts` verifies every asset against pinned SHA-256 hashes.
 
-Assets are downloaded into ignored `public/v86/` and `public/xp/` directories.
-They are not included in this repository. Windows remains Microsoft's software;
-the upstream project describes this image as a demonstration runtime state.
-The image is a RAM-based XP environment, not a freshly installed full hard disk.
-Guest networking and audio are disabled in this app.
+The startup image is a native Windows XP SP3 live environment rebuilt with
+[pe-builder v0.8.0](https://github.com/nradchenko/pe-builder/tree/a53cdcb3a1725d715dfcee70ad08d25c37b14450).
+It includes Luna, Bliss, the Themes service, the console-session services needed
+for visual styles, and a writable RAM drive. It is not a full hard-disk install.
+Its system CD is embedded in the VM snapshot; the image runs entirely inside v86.
 
-v86 is licensed under BSD-2-Clause. SeaBIOS and VGA BIOS retain their respective
-upstream licenses. See [v86 BIOS notices](https://github.com/copy/v86/tree/master/bios).
+The snapshot is hosted at
+https://public.wylynko.dev/multiplayer-xp/xp-luna-v1-a84935e6.gzip.
+`scripts/download-xp.ts` verifies the engine, BIOS files, and snapshot against
+pinned SHA-256 hashes. See [assets/xp-luna](assets/xp-luna/README.md) for the
+manifest, Windows source identity, hashes, and rebuild/capture instructions.
+
+Downloaded assets in `public/v86/` and `public/xp/` are ignored by git. Windows
+components remain Microsoft's software. pe-builder's helper binaries are
+Apache-2.0 licensed; their [license](assets/xp-luna/PE-BUILDER-LICENSE.txt) and
+[notice](assets/xp-luna/PE-BUILDER-NOTICE.txt) are included with this recipe.
+Guest networking and audio are disabled in the app.
+
+v86 is BSD-2-Clause licensed. SeaBIOS and VGA BIOS retain their upstream licenses.
+See [v86 BIOS notices](https://github.com/copy/v86/tree/master/bios).
 
 ## v86 license
 

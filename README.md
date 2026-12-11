@@ -51,8 +51,9 @@ The existing `.env` retains the hosted Supabase project configuration. This
 project uses standard env files, as requested; it does not use Infisical.
 
 The assets are already downloaded in this working copy. `pnpm download:xp`
-fetches a pinned v86 engine, BIOS files, and an approximately 83 MB compressed
-XP snapshot, verifying SHA-256 hashes. Downloaded assets are ignored by git.
+fetches a pinned v86 engine, BIOS files, and a 54 MB compressed XP SP3 snapshot
+with the native blue Luna theme, green Start button, and Bliss wallpaper. Every
+asset is SHA-256 verified. Downloaded assets are ignored by git.
 See [THIRD_PARTY.md](THIRD_PARTY.md) for sources and attribution.
 
 ### Tailscale HTTPS
@@ -78,9 +79,13 @@ Supabase HTTP and Realtime connections continue to use the page's own origin.
   replace the previous manifest. Old generations currently remain in storage.
 
 The engine version, 512 MiB RAM, and 32 MiB video memory must match when restoring
-checkpoints. The provided XP environment restores from a RAM-based snapshot;
-it is not a new installation on a persistent hard disk. Guest internet access
-and audio are disabled.
+checkpoints. The Luna profile includes a self-contained system CD and a writable
+RAM drive; it is not a full hard-disk installation. New sessions use Luna. Older
+Classic checkpoints remain stored but cannot restore into the new virtual
+hardware. Guest internet access and audio are disabled.
+
+The image manifest, source hashes, and capture instructions are documented in
+[assets/xp-luna](assets/xp-luna/README.md).
 
 This is an openly shared demo: anyone who can access the app can control the VM
 and access its checkpoints. WebRTC uses STUN, with no TURN relay configured;

@@ -26,9 +26,9 @@ const assets = [
     "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880",
   ],
   [
-    "http://typeright.social/VirtualXP/XPBase.bin.gz",
-    "public/xp/XPBase.gzip",
-    "6bfad5295be479dc909dab6534e9c8b7ba045265581d610c8b67a5e79921aad6",
+    "https://public.wylynko.dev/multiplayer-xp/xp-luna-v1-a84935e6.gzip",
+    "public/xp/XP-Luna.gzip",
+    "a84935e63e9681edff9c76fe39da42528942003c69c2bf7553ee07c7a13c3ebf",
   ],
 ] as const;
 
